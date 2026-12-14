@@ -9,9 +9,42 @@ const stressed = ru => ru.replace(/'/g, "́");
 
 // --- Kayıt ---
 const KEY = "harf-harf-1";
-let save = { lang: "", points: 0, stars: {}, review: {} };
+let save = { lang: "", kb: "own", points: 0, stars: {}, review: {} };
 try { save = { ...save, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} };
+
+// --- Telefonun kendi klavyesi ---
+// Görünmez bir giriş alanı odakta tutulur; yazılanlar kutulara aktarılır. Baştaki boşluklar silme tuşunu algılamak içindir.
+const kbd = $("#kbd"), PAD = " ".repeat(12);
+let before = PAD;
+const KB_ICON = `<svg class="kbi" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9.5h.01M10 9.5h.01M14 9.5h.01M18 9.5h.01M6 12.5h.01M18 12.5h.01M10 12.5h.01M14 12.5h.01M8 15.5h8"/></svg>`;
+const ownKb = () => save.kb !== "game";
+function resetKb() { kbd.value = before = PAD; kbd.setSelectionRange(PAD.length, PAD.length); }
+function focusKb() { if (ownKb() && q && !q.done) { resetKb(); kbd.focus({ preventScroll: true }); } }
+kbd.addEventListener("input", e => {
+  const now = kbd.value;
+  let same = 0;
+  while (same < before.length && before[same] === now[same]) same++;
+  const removed = before.length - same, added = now.slice(same);
+  before = now;
+  if (!q || q.done) return;
+  for (let i = 0; i < removed; i++) erase();
+  for (const c of added.toLowerCase()) if (isLetter(c)) type(c);
+  if (/\p{L}/u.test(added) && !/[а-яё]/i.test(added)) { q.msg = t("kbRu"); renderPlay(); }
+  if (now.length < 4 && !e.isComposing) resetKb();
+});
+$("#kbform").addEventListener("submit", e => { e.preventDefault(); if (q && !q.done) check(); });
+// Klavye açılınca oyun, kalan görünür alana sığsın
+function fit() {
+  const v = window.visualViewport;
+  if (!v || v.scale > 1.05) return;
+  app.style.setProperty("--vh", v.height + "px");
+  app.style.setProperty("--vt", v.offsetTop + "px");
+  app.classList.toggle("compact", app.classList.contains("play") && v.height < 500);
+  const now = $(".slot.cur");
+  if (now) now.scrollIntoView({ block: "nearest" });
+}
+if (window.visualViewport) for (const ev of ["resize", "scroll"]) visualViewport.addEventListener(ev, fit);
 
 // --- Sorular ---
 const ALL = UNITS.flatMap((u, ui) => u.levels.flatMap((l, li) => l.map(([tr, ru, tip]) => ({ tr, ru, tip, ui, li })))).map((x, n) => ({ ...x, n }));
@@ -40,7 +73,7 @@ function load() {
     words.push(word);
   });
   q = { item, cells, words, cur: 0, wrong: 0, hints: 0, why: {}, msg: "", done: false };
-  renderPlay();
+  renderPlay(); focusKb();
 }
 const locked = c => c.st === "ok" || c.st === "hint";
 function move(from, step, pred = () => true) {
@@ -107,6 +140,7 @@ function finish() {
   q.mult = game.streak >= 5 ? 2 : game.streak >= 3 ? 1.5 : 1;
   q.pts = Math.round(base * q.mult);
   q.done = true;
+  kbd.blur();
   game.got += base; game.max += n * POINT; game.earned += q.pts;
   save.points += q.pts;
   const r = save.review, k = q.item.ru;
@@ -213,6 +247,7 @@ function renderLang() {
   scrollTo(0, 0);
 }
 function renderHome() {
+  kbd.blur();
   if (!L) return renderLang();
   game = q = null;
   if ("speechSynthesis" in window) speechSynthesis.cancel();
@@ -220,7 +255,7 @@ function renderHome() {
   const d = due().length, waiting = Object.keys(save.review).length;
   const total = Object.values(save.stars).reduce((a, b) => a + b, 0);
   app.innerHTML = `
-  <header class="top"><div><h1>${t("app")}</h1><button class="langbtn" data-a="lang" aria-label="${t("lang")}: ${L.name}">🌐 ${L.name}</button></div><div class="score">${t("pts", { n: num(save.points.toLocaleString(L.code + "-u-nu-latn")) })}<small>${t("stars", { a: total, b: UNITS.length * 9 })}</small></div></header>
+  <header class="top"><div><h1>${t("app")}</h1><button class="langbtn" data-a="lang" aria-label="${t("lang")}: ${L.name}">🌐 ${L.name}</button><button class="langbtn" data-a="kb">${KB_ICON} ${t(ownKb() ? "kbOwn" : "kbGame")}</button></div><div class="score">${t("pts", { n: num(save.points.toLocaleString(L.code + "-u-nu-latn")) })}<small>${t("stars", { a: total, b: UNITS.length * 9 })}</small></div></header>
   ${waiting ? `<section class="review"><div><b>${d ? t("revReady", { n: d }) : t("revNone")}</b><p>${d ? t("revReadySub") : t("revWait", { n: waiting })}</p></div>${d ? `<button class="btn" data-a="review">${t("revBtn")}</button>` : ""}</section>` : ""}
   <main>${UNITS.map((u, ui) => `
     <section class="stop ${starsOf(ui, 2) ? "done" : ""}" style="--unit:${u.color}">
@@ -245,7 +280,7 @@ function renderPlay() {
   app.innerHTML = `
   <header class="bar"><button class="round" data-a="home" aria-label="${t("exit")}">✕</button>
     <div class="track" role="progressbar" aria-label="${t("progress")}" aria-valuenow="${game.i}" aria-valuemax="${game.list.length}"><i style="width:${(game.i + (q.done ? 1 : 0)) / game.list.length * 100}%"></i></div>
-    <div class="score">${game.earned}${game.streak >= 3 ? `<small>${t("streak", { n: game.streak })}, ${num("×" + (game.streak >= 5 ? 2 : "1,5"))}</small>` : ""}</div></header>
+    <div class="score">${game.earned}${game.streak >= 3 ? `<small>${t("streak", { n: game.streak })}, ${num("×" + (game.streak >= 5 ? 2 : "1,5"))}</small>` : ""}</div><button class="round" data-a="kb" aria-pressed="${!ownKb()}" aria-label="${t("kbGame")}">${KB_ICON}</button></header>
   <main class="q"><div class="qin">
     <p class="kind">${game.review ? t("review") + ": " : ""}${unitName(item.ui)}</p>
     <h1 class="tr">${promptHtml(item)}</h1>
@@ -254,12 +289,13 @@ function renderPlay() {
       const c = q.cells[p];
       return `<button class="slot ${c.st} ${p === q.cur && !q.done ? "cur" : ""}" data-a="slot" data-i="${p}" aria-label="${t("letter", { n: p + 1 })}: ${c.val || t("empty")}${c.st === "bad" ? " ✗" : ""}" ${q.done ? "disabled" : ""}>${c.val}</button>`;
     }).join("")}${q.why[wi] !== undefined && !q.done ? `<button class="why" data-a="why" data-w="${wi}" aria-label="${t("why")}"><i>?</i></button>` : ""}</div>`).join("")}</div>
-    ${q.done ? "" : `<p class="msg ${q.msg ? "bad" : ""}">${q.msg || t("hintMsg")}</p>`}
+    ${q.done ? "" : `<p class="msg ${q.msg ? "bad" : ""}">${q.msg || t(ownKb() ? "kbHint" : "hintMsg")}</p>`}
   </div></main>
   ${q.done ? `<section class="result"><div class="head"><div><p class="pts">${q.pts ? t("pts", { n: num("+" + q.pts) }) + (q.mult > 1 ? ` ${num("×" + String(q.mult).replace(".", ","))}` : "") : t("noPts")}</p><p class="ru" lang="ru" dir="ltr">${stressed(item.ru)}</p></div><button class="round" data-a="speak" aria-label="${t("listen")}">🔊</button></div>
     <p class="tip">${tipHtml(item)}</p><button class="btn" data-a="next">${t("next")}</button></section>`
   : `<div class="tools"><button class="btn alt" data-a="reveal" ${locked(cur) ? "disabled" : ""}>${t("reveal")} ${num(`(−${POINT})`)}</button><button class="btn" data-a="check" ${full ? "" : "disabled"}>${t("check")}</button></div>
-    <div class="kb" lang="ru" dir="ltr">${ROWS.map((r, i) => `<div>${[...r].map(k => `<button data-a="key" data-k="${k}">${k}</button>`).join("")}${i === 2 ? `<button class="del" data-a="del" aria-label="${t("del")}">⌫</button>` : ""}</div>`).join("")}</div>`}`;
+    ${ownKb() ? "" : `<div class="kb" lang="ru" dir="ltr">${ROWS.map((r, i) => `<div>${[...r].map(k => `<button data-a="key" data-k="${k}">${k}</button>`).join("")}${i === 2 ? `<button class="del" data-a="del" aria-label="${t("del")}">⌫</button>` : ""}</div>`).join("")}</div>`}`}`;
+  fit();
   if (scroll) $(".q").scrollTop = scroll;
   const now = $(".slot.cur");
   if (now) now.scrollIntoView({ block: "nearest" });
@@ -283,7 +319,7 @@ function openSheet(title, body, btn, ok) {
   sheet.hidden = false;
   sheet.querySelector(".btn").focus({ preventScroll: true });
 }
-function closeSheet(run) { sheet.hidden = true; const f = sheetOk; sheetOk = null; if (run && f) f(); }
+function closeSheet(run) { sheet.hidden = true; const f = sheetOk; sheetOk = null; if (run && f) f(); else focusKb(); }
 
 const actions = {
   home: renderHome, lang: renderLang,
@@ -295,7 +331,13 @@ const actions = {
   },
   rule(d) { openSheet(unitName(+d.u), ruleHtml(+d.u), t("gotit")); },
   review() { start(due().slice(0, 12), { review: true }); },
-  slot(d) { if (!locked(q.cells[+d.i])) { q.cur = +d.i; renderPlay(); } },
+  slot(d) { if (!locked(q.cells[+d.i])) { q.cur = +d.i; renderPlay(); } focusKb(); },
+  kb() {
+    save.kb = ownKb() ? "game" : "own"; store();
+    if (!q) return renderHome();
+    renderPlay();
+    if (ownKb()) focusKb(); else kbd.blur();
+  },
   key: d => type(d.k), del: erase, reveal, check, next, speak,
   why(d) {
     const w = q.words[+d.w];
@@ -316,11 +358,15 @@ document.addEventListener("click", e => {
   if (e.target === sheet) return closeSheet(false);
   const b = e.target.closest("[data-a]");
   if (b && !b.disabled) actions[b.dataset.a](b.dataset);
+  else if (e.target.closest(".play")) focusKb();
 });
+// Düğmeye dokunmak klavyeyi kapatmasın
+document.addEventListener("mousedown", e => { if (ownKb() && e.target.closest(".play")) e.preventDefault(); });
 document.addEventListener("keydown", e => {
   if (!sheet.hidden) { if (e.key === "Escape") closeSheet(false); return; }
   if (!q || !game || !app.classList.contains("play") || e.ctrlKey || e.metaKey || e.altKey) return;
-  const k = e.key;
+  const k = e.key, own = e.target === kbd; // own: harf, silme ve Enter giriş alanından gelir
+  if (own && !k.startsWith("Arrow")) return;
   if (k === "Enter") { if (document.activeElement.tagName === "BUTTON") return; e.preventDefault(); q.done ? next() : check(); }
   else if (q.done) return;
   else if (k === "Backspace") { e.preventDefault(); erase(); }

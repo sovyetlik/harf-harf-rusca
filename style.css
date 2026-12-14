@@ -43,7 +43,7 @@ h1,h2,p{margin:0}
 .lvl:disabled .stars{font-size:13px;letter-spacing:0;color:var(--mute);line-height:24px;font-weight:500}
 
 /* Oyun ekranı */
-#app.play{display:flex;flex-direction:column;height:100dvh;min-height:0;padding-left:0;padding-right:0}
+#app.play{display:flex;flex-direction:column;position:fixed;top:var(--vt,0);left:0;right:0;height:var(--vh,100dvh);min-height:0;padding-left:0;padding-right:0}
 .play .bar{display:flex;align-items:center;gap:12px;padding:0 16px}
 .track{flex:1;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
 .track i{display:block;height:100%;background:var(--unit)}
@@ -117,3 +117,18 @@ h1,h2,p{margin:0}
 :lang(hi) h1,:lang(hi) h2{line-height:1.4}
 [dir=rtl] .line bdi{display:inline-block}
 .tr small{display:block;font-size:15px;font-weight:500;color:var(--mute);margin-top:4px}
+
+/* Kendi klavyesi */
+#kbform{position:fixed;top:0;left:0;margin:0;opacity:0;pointer-events:none;z-index:-1}
+#kbd{font-size:16px;width:100px;height:30px;border:0;padding:0}
+.top .langbtn{display:block}
+.play .round[aria-pressed=true]{background:var(--unit);color:#fff}
+.compact .q{padding:6px 16px}
+.compact .kind{display:none}
+.compact .tr{font-size:21px;margin-bottom:12px}
+.compact .msg{margin-top:8px;font-size:14px}
+.compact .words{gap:8px 16px}
+.compact .tools{padding-bottom:0}
+.compact .tools .btn{min-height:44px;padding:6px 12px}
+.kbi{width:24px;height:24px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.langbtn .kbi{width:20px;height:20px}

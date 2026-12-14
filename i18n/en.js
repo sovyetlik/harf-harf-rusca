@@ -3,6 +3,10 @@ addLang("en", {
   t: `
 app|Russian, Letter by Letter
 lang|Language
+kbOwn|My keyboard
+kbGame|Game keyboard
+kbRu|Switch your keyboard to Russian.
+kbHint|Tap a box to type. No spaces needed.
 pts|{n} points
 stars|{a} / {b} stars
 revReady|Ready to review: {n}

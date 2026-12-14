@@ -3,6 +3,10 @@ addLang("tr", {
   t: `
 app|Harf Harf Rusça
 lang|Dil
+kbOwn|Kendi klavyem
+kbGame|Oyun klavyesi
+kbRu|Klavyeni Rusçaya çevir.
+kbHint|Yazmak için bir kutuya dokun. Boşluk gerekmez.
 pts|{n} puan
 stars|{a} / {b} yıldız
 revReady|{n} tekrar hazır

@@ -3,6 +3,10 @@ addLang("fr", {
   t: `
 app|Le russe, lettre par lettre
 lang|Langue
+kbOwn|Mon clavier
+kbGame|Clavier du jeu
+kbRu|Passe ton clavier en russe.
+kbHint|Touche une case pour écrire. Pas besoin d'espaces.
 pts|{n} points
 stars|{a} / {b} étoiles
 revReady|À réviser : {n}

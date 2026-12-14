@@ -3,6 +3,10 @@ addLang("zh", {
   t: `
 app|逐字母学俄语
 lang|语言
+kbOwn|我的键盘
+kbGame|游戏键盘
+kbRu|请把键盘切换到俄语。
+kbHint|点一个格子开始输入，不需要输入空格。
 pts|{n} 分
 stars|{a} / {b} 颗星
 revReady|{n} 题待复习
