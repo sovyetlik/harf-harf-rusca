@@ -19,15 +19,15 @@ h1,h2,p{margin:0}
 /* Ana ekran: metro hattı */
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
 .top h1{font-size:26px;line-height:1.15}
-.score{font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.score{font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap;flex:none;text-align:end}
 .score small{display:block;font-size:13px;font-weight:500;color:var(--mute)}
 .review{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:22px}
 .review p{color:var(--mute);font-size:14px}
 .review .btn{width:auto;min-height:44px}
-.stop{position:relative;padding:0 0 30px 46px}
-.stop::before{content:"";position:absolute;left:11px;top:12px;bottom:-12px;width:6px;background:var(--unit)}
+.stop{position:relative;padding:0 0 30px;padding-inline-start:46px}
+.stop::before{content:"";position:absolute;inset-inline-start:11px;top:12px;bottom:-12px;width:6px;background:var(--unit)}
 .stop:last-of-type::before{display:none}
-.stop::after{content:"";position:absolute;left:2px;top:2px;width:24px;height:24px;border-radius:50%;background:var(--bg);border:6px solid var(--unit)}
+.stop::after{content:"";position:absolute;inset-inline-start:2px;top:2px;width:24px;height:24px;border-radius:50%;background:var(--bg);border:6px solid var(--unit)}
 .stop.done::after{background:var(--unit)}
 .stop h2{font-size:20px;line-height:1.25}
 .sub{color:var(--mute);font-size:14px}
@@ -81,7 +81,7 @@ h1,h2,p{margin:0}
 .end{text-align:center;padding-top:8vh}
 .end .stars{font-size:54px;line-height:1.2}
 .end .big{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums}
-.missed{text-align:left;background:var(--card);border-radius:16px;padding:14px;margin:22px 0}
+.missed{text-align:start;background:var(--card);border-radius:16px;padding:14px;margin:22px 0}
 .missed li{padding:6px 0}
 .missed ul{list-style:none;margin:6px 0 0;padding:0}
 .end .btn{margin-top:10px}
@@ -93,3 +93,27 @@ h1,h2,p{margin:0}
 .panel p{margin-bottom:14px}
 .diag{background:var(--badbg);border-radius:12px;padding:12px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* Diller */
+.langbtn{min-height:44px;font-weight:600;font-size:15px;color:var(--mute)}
+.langs{text-align:center}
+.langs h1{font-size:26px;margin-top:20px}
+.langs .round{display:block;margin-inline-start:auto}
+.langlist{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:24px}
+.langlist button{background:var(--card);border:2px solid var(--line);border-radius:14px;min-height:68px;padding:8px;font-size:19px}
+.langlist button[aria-current]{border-color:var(--ok)}
+.langlist small{display:block;font-size:13px;color:var(--mute)}
+.langlist button:last-child:nth-child(odd){grid-column:1/-1}
+.line{display:block}
+.line+.line{margin-top:6px}
+.panel table{width:100%;border-collapse:collapse;margin-bottom:14px}
+.panel th,.panel td{text-align:start;padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
+.panel td{text-align:left}
+.panel th{font-size:14px}
+:lang(ko){word-break:keep-all}
+:lang(my){line-height:1.75}
+:lang(my) .tr{font-size:23px;line-height:1.6}
+:lang(my) h1,:lang(my) h2{line-height:1.6}
+:lang(hi) h1,:lang(hi) h2{line-height:1.4}
+[dir=rtl] .line bdi{display:inline-block}
+.tr small{display:block;font-size:15px;font-weight:500;color:var(--mute);margin-top:4px}

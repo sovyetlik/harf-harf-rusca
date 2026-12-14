@@ -256,7 +256,7 @@ const UNITS = [
 ];
 
 // --- Yanlış biçimi tanımak için çekim tabloları ---
-const CASES = ["yalın hal", "tamlayan hali", "yönelme hali", "belirtme hali", "araç hali", "yer hali", "çoğul yalın hal"];
+const CASES = ["c0", "c1", "c2", "c3", "c4", "c5", "c6"]; // c6: çoğul yalın hal. Adları i18n dosyalarında
 const NOUNS = `книга книги книге книгу книгой книге книги
 машина машины машине машину машиной машине машины
 вода воды воде воду водой воде воды
@@ -298,7 +298,7 @@ const NOUNS = `книга книги книге книгу книгой книг
 я меня мне меня мной мне -
 ты тебя тебе тебя тобой тебе -`.split("\n").map(l => l.split(" "));
 
-const ADJ_LABELS = ["eril yalın hal", "dişil yalın hal", "orta cins yalın hal", "çoğul yalın hal", "eril/orta tamlayan hali", "eril/orta yönelme hali", "eril/orta araç hali", "eril/orta yer hali", "dişil tamlayan, yönelme, araç veya yer hali", "dişil belirtme hali"];
+const ADJ_LABELS = ["m0", "f0", "n0", "p0", "a1", "a2", "a4", "a5", "fx", "f3"]; // cinsiyet + hal; a: eril/orta, fx: dişil diğer haller
 const ADJ_ENDS = {
   a: "ый ая ое ые ого ому ым ом ой ую".split(" "),
   b: "ий ая ое ие ого ому им ом ой ую".split(" "),
@@ -314,7 +314,7 @@ const DET = `мой моя моё мои
 const PARADIGMS = [
   ...NOUNS.map(f => f.map((w, i) => [w, CASES[i]]).filter(x => x[0] !== "-")),
   ...Object.entries(ADJ).map(([s, t]) => ADJ_ENDS[t].map((e, i) => [s + e, ADJ_LABELS[i]])),
-  ...DET.map((f, i) => [...f.map((w, j) => [w, ADJ_LABELS[j]]), ...(i === 3 ? [["эту", "dişil belirtme hali"]] : [])])
+  ...DET.map((f, i) => [...f.map((w, j) => [w, ADJ_LABELS[j]]), ...(i === 3 ? [["эту", "f3"]] : [])])
 ];
 
 if (typeof module !== "undefined") module.exports = { UNITS, PARADIGMS };
