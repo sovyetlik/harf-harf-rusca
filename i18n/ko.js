@@ -7,6 +7,8 @@ kbOwn|내 키보드
 kbGame|게임 키보드
 kbRu|키보드를 러시아어로 바꾸세요.
 kbHint|칸을 눌러 입력하세요. 띄어쓰기는 필요 없어요.
+sndOn|소리 켜짐
+sndOff|소리 꺼짐
 pts|{n}점
 stars|별 {a} / {b}
 revReady|복습할 문제: {n}개

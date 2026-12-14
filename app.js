@@ -9,7 +9,7 @@ const stressed = ru => ru.replace(/'/g, "́");
 
 // --- Kayıt ---
 const KEY = "harf-harf-1";
-let save = { lang: "", kb: "own", points: 0, stars: {}, review: {} };
+let save = { lang: "", kb: "own", sound: true, points: 0, stars: {}, review: {} };
 try { save = { ...save, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} };
 
@@ -18,6 +18,7 @@ const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } c
 const kbd = $("#kbd"), PAD = " ".repeat(12);
 let before = PAD;
 const KB_ICON = `<svg class="kbi" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9.5h.01M10 9.5h.01M14 9.5h.01M18 9.5h.01M6 12.5h.01M18 12.5h.01M10 12.5h.01M14 12.5h.01M8 15.5h8"/></svg>`;
+const sndIcon = () => `<svg class="kbi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>${save.sound === false ? '<path d="M3 3l18 18"/>' : ""}</svg>`;
 const ownKb = () => save.kb !== "game";
 function resetKb() { kbd.value = before = PAD; kbd.setSelectionRange(PAD.length, PAD.length); }
 function focusKb() { if (ownKb() && q && !q.done) { resetKb(); kbd.focus({ preventScroll: true }); } }
@@ -73,6 +74,7 @@ function load() {
     words.push(word);
   });
   q = { item, cells, words, cur: 0, wrong: 0, hints: 0, why: {}, msg: "", done: false };
+  playSound("new");
   renderPlay(); focusKb();
 }
 const locked = c => c.st === "ok" || c.st === "hint";
@@ -109,6 +111,7 @@ function reveal() {
   c.val = c.want; c.st = "hint"; q.hints++; q.msg = "";
   advance();
   if (q.cells.every(locked)) return finish();
+  playSound("reveal");
   renderPlay();
 }
 function check() {
@@ -128,6 +131,7 @@ function check() {
   }
   if (!bad) return finish();
   q.wrong += bad;
+  playSound("wrong");
   q.cur = q.cells.findIndex(c => c.st === "bad");
   q.msg = t("wrongMsg", { n: bad });
   $("#live").textContent = q.msg;
@@ -151,9 +155,14 @@ function finish() {
   }
   store();
   $("#live").textContent = t("answer") + ": " + k.replace(/'/g, "");
-  renderPlay(); speak();
+  renderPlay();
+  const sound = !q.pts ? "solved" : q.mult > 1 ? "streak" : "right";
+  playSound(sound);
+  // Önce efekt, ardından kelimenin okunuşu
+  if (save.sound !== false) speechTimer = setTimeout(speak, soundLength(sound) * 1000 + 80);
 }
 function next() {
+  hush();
   if (++game.i < game.list.length) return load();
   const ratio = game.got / game.max;
   game.stars = ratio >= .85 ? 3 : ratio >= .6 ? 2 : ratio >= .3 ? 1 : 0;
@@ -162,9 +171,17 @@ function next() {
     save.stars[id] = Math.max(save.stars[id] || 0, game.stars);
     store();
   }
+  playSound(game.review || game.stars ? "win" : "lose");
   renderEnd();
 }
+let speechTimer = 0;
+function hush() { clearTimeout(speechTimer); if ("speechSynthesis" in window) speechSynthesis.cancel(); }
+// iPhone okumaya yalnızca dokunuş sırasında izin verir; ilk dokunuşta sessizce aç
+document.addEventListener("click", () => {
+  if ("speechSynthesis" in window) { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); }
+}, { once: true, capture: true });
 function speak() {
+  clearTimeout(speechTimer);
   if (!("speechSynthesis" in window)) return;
   const u = new SpeechSynthesisUtterance(q.item.ru.replace(/'/g, ""));
   u.lang = "ru-RU"; u.rate = .85;
@@ -247,15 +264,14 @@ function renderLang() {
   scrollTo(0, 0);
 }
 function renderHome() {
-  kbd.blur();
+  kbd.blur(); hush();
   if (!L) return renderLang();
   game = q = null;
-  if ("speechSynthesis" in window) speechSynthesis.cancel();
   app.className = "";
   const d = due().length, waiting = Object.keys(save.review).length;
   const total = Object.values(save.stars).reduce((a, b) => a + b, 0);
   app.innerHTML = `
-  <header class="top"><div><h1>${t("app")}</h1><button class="langbtn" data-a="lang" aria-label="${t("lang")}: ${L.name}">🌐 ${L.name}</button><button class="langbtn" data-a="kb">${KB_ICON} ${t(ownKb() ? "kbOwn" : "kbGame")}</button></div><div class="score">${t("pts", { n: num(save.points.toLocaleString(L.code + "-u-nu-latn")) })}<small>${t("stars", { a: total, b: UNITS.length * 9 })}</small></div></header>
+  <header class="top"><div><h1>${t("app")}</h1><button class="langbtn" data-a="lang" aria-label="${t("lang")}: ${L.name}">🌐 ${L.name}</button><button class="langbtn" data-a="kb">${KB_ICON} ${t(ownKb() ? "kbOwn" : "kbGame")}</button><button class="langbtn" data-a="sound">${sndIcon()} ${t(save.sound !== false ? "sndOn" : "sndOff")}</button></div><div class="score">${t("pts", { n: num(save.points.toLocaleString(L.code + "-u-nu-latn")) })}<small>${t("stars", { a: total, b: UNITS.length * 9 })}</small></div></header>
   ${waiting ? `<section class="review"><div><b>${d ? t("revReady", { n: d }) : t("revNone")}</b><p>${d ? t("revReadySub") : t("revWait", { n: waiting })}</p></div>${d ? `<button class="btn" data-a="review">${t("revBtn")}</button>` : ""}</section>` : ""}
   <main>${UNITS.map((u, ui) => `
     <section class="stop ${starsOf(ui, 2) ? "done" : ""}" style="--unit:${u.color}">
@@ -280,7 +296,7 @@ function renderPlay() {
   app.innerHTML = `
   <header class="bar"><button class="round" data-a="home" aria-label="${t("exit")}">✕</button>
     <div class="track" role="progressbar" aria-label="${t("progress")}" aria-valuenow="${game.i}" aria-valuemax="${game.list.length}"><i style="width:${(game.i + (q.done ? 1 : 0)) / game.list.length * 100}%"></i></div>
-    <div class="score">${game.earned}${game.streak >= 3 ? `<small>${t("streak", { n: game.streak })}, ${num("×" + (game.streak >= 5 ? 2 : "1,5"))}</small>` : ""}</div><button class="round" data-a="kb" aria-pressed="${!ownKb()}" aria-label="${t("kbGame")}">${KB_ICON}</button></header>
+    <div class="score">${game.earned}${game.streak >= 3 ? `<small>${t("streak", { n: game.streak })}, ${num("×" + (game.streak >= 5 ? 2 : "1,5"))}</small>` : ""}</div><button class="round" data-a="sound" aria-label="${t(save.sound !== false ? "sndOn" : "sndOff")}">${sndIcon()}</button><button class="round" data-a="kb" aria-pressed="${!ownKb()}" aria-label="${t("kbGame")}">${KB_ICON}</button></header>
   <main class="q"><div class="qin">
     <p class="kind">${game.review ? t("review") + ": " : ""}${unitName(item.ui)}</p>
     <h1 class="tr">${promptHtml(item)}</h1>
@@ -332,6 +348,11 @@ const actions = {
   rule(d) { openSheet(unitName(+d.u), ruleHtml(+d.u), t("gotit")); },
   review() { start(due().slice(0, 12), { review: true }); },
   slot(d) { if (!locked(q.cells[+d.i])) { q.cur = +d.i; renderPlay(); } focusKb(); },
+  sound() {
+    save.sound = save.sound === false; store();
+    if (save.sound) playSound("right"); else hush();
+    q ? renderPlay() : renderHome();
+  },
   kb() {
     save.kb = ownKb() ? "game" : "own"; store();
     if (!q) return renderHome();
@@ -340,6 +361,7 @@ const actions = {
   },
   key: d => type(d.k), del: erase, reveal, check, next, speak,
   why(d) {
+    playSound("why");
     const w = q.words[+d.w];
     const text = diagnose(q.why[+d.w], w.text);
     const hide = new Set(q.words.filter((w, i) => q.why[i] !== undefined && w.text.length > 1).map(w => norm(w.text)));

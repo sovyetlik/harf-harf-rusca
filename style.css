@@ -132,3 +132,5 @@ h1,h2,p{margin:0}
 .compact .tools .btn{min-height:44px;padding:6px 12px}
 .kbi{width:24px;height:24px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .langbtn .kbi{width:20px;height:20px}
+.play .bar{gap:8px}
+.round .kbi{display:block;margin:auto}

@@ -7,6 +7,8 @@ kbOwn|Mon clavier
 kbGame|Clavier du jeu
 kbRu|Passe ton clavier en russe.
 kbHint|Touche une case pour écrire. Pas besoin d'espaces.
+sndOn|Son activé
+sndOff|Son coupé
 pts|{n} points
 stars|{a} / {b} étoiles
 revReady|À réviser : {n}

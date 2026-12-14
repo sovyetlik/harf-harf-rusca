@@ -7,6 +7,8 @@ kbOwn|Kendi klavyem
 kbGame|Oyun klavyesi
 kbRu|Klavyeni Rusçaya çevir.
 kbHint|Yazmak için bir kutuya dokun. Boşluk gerekmez.
+sndOn|Ses açık
+sndOff|Ses kapalı
 pts|{n} puan
 stars|{a} / {b} yıldız
 revReady|{n} tekrar hazır

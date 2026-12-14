@@ -7,6 +7,8 @@ kbOwn|My keyboard
 kbGame|Game keyboard
 kbRu|Switch your keyboard to Russian.
 kbHint|Tap a box to type. No spaces needed.
+sndOn|Sound on
+sndOff|Sound off
 pts|{n} points
 stars|{a} / {b} stars
 revReady|Ready to review: {n}
